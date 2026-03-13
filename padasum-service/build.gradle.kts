@@ -20,6 +20,13 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
     implementation("io.quarkus:quarkus-arc")
     implementation("io.quarkus:quarkus-rest")
+//    implementation("org.hibernate.orm:hibernate-spatial:6.6.1.Final")
+    implementation("org.hibernate.orm:hibernate-spatial:7.2.4.Final")
+//    implementation("io.quarkus:quarkus-hibernate-orm-spatial")
+    implementation("io.quarkus:quarkus-hibernate-orm")
+    implementation("io.quarkus:quarkus-jdbc-postgresql")
+    implementation("io.quarkus:quarkus-scheduler")
+    implementation("io.quarkus:quarkus-rest-client-jackson")
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
 }

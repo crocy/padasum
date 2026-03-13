@@ -1,0 +1,458 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml11.dtd">
+<html>
+<head>
+   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+   <title>Slovenian Environment Agenc: SRD3 Format</title>
+   <link rel="stylesheet" type="text/css" media="screen" href="/uploads/meteo/style/css/webmet.css">
+</head>
+<body  class="win-text" >
+<h2>SRD-3 file format</h2>
+<!-- <h2><small>Bespoke file format for remote sensing raster data
+at Slovenian Environment Agenc</small>
+</h2>
+<pre class="formatter_pre">mag. Anton Zgonc &lt;anton.zgonc@gov.si&gt;
+Department for Atmospheric Remote Sensing
+Slovenian Environment Agenc
+Last update: November 2018
+</pre> -->
+<hr />
+<h3>1. Introduction</h3>
+<p>
+The SRD-3 file format is a simple UNIX ASCII file format for remote sensing raster data. Instead of a general description we shall use examples for maximum reflectivity product &#40;labeled as &#34;ZM&#34;&#41;.
+</p>
+<p>
+A single SRD-3 file consists of a human readable, self-descripting header and a raster matrix. Each pixel in the raster matrix is coded in 8-bit ASCII coding.
+</p>
+<h3>2. The header</h3>
+<p>
+A sample header for ZM files looks like:
+</p>
+<pre class="formatter_pre">SRD-3
+domain    SI0
+nrc       2
+rc        SI1 SI2
+time      2016 11 06 10 30
+fdim      2
+ncell     401 301
+cellsize  1.0 1.0
+proj      LCC
+ellipse   6371.0 6371.0
+par       46.120 46.120
+origin    14.815  46.120
+shift     -4.0 -6.0
+nquant    1
+encode    BYTE
+quant     ZM
+unit      DBZ
+scale     INC
+nlevel    16
+offset    64
+start     12.0
+slope     3.0
+value
+nodata    126
+quality
+COMMENT
+# composite: yes #
+# proj4str: ---
+# creator: comprad 1.5.4 2014/05/08 14:24:48 #
+# date:    2016-11-06 10:36:02 GMT #
+# input files: #
+#   /net/arsbase/rad/actual/num/si1/si1-20161106-1030-zm-si0.srd #
+#   /net/arsbase/rad/actual/num/si2/si2-20161106-1030-zm-si0.srd #
+#                                                                              #
+#                                                                              #
+#                                                                              #
+#                                                                              #
+#            #
+DATA
+</pre>
+<p>
+The <code>&#39;#&#39;</code> sign denotes a comment, i.e. anything after that and until the end-of-line can be ignored when parsing the contents.
+</p>
+<p>
+Any floating point numbers are written in the standard &#34;C&#34; locale, like 12.5 or -123.23.
+</p>
+<p>
+End-of-line is denoted with ASCII &#39;LF&#39;, the so called UNIX ASCII end-of-line.
+</p>
+<p>
+The &#34;DATA&#34; string in a single line which denotes the end-of-header and ths start of the raster matrix.
+</p>
+<h4>2.1 The radar source&#40;s&#41;</h4>
+<p>
+The parameters <em>domain</em>, <em>nrc</em> and <em>rc</em> describe the radar sources. <em>domain</em> is usually described with 3 letters.
+</p>
+<pre class="formatter_pre">domain    SI0
+</pre>
+<p>
+It designates a specific predesigned geographical domain, i.e.
+</p>
+<ol>
+<li><em>nx</em> - number of pixels in horizontal &#40;west-east&#41;</li>
+<li>and <em>ny</em> - vertical &#40;south-north&#41; direction</li>
+<li><em>dx</em>, <em>dy</em> - size of pixels in both directions in kilometers</li>
+<li>projection parameters</li>
+</ol>
+<p>
+The <em>rc</em> parameter &#40;radar centers &#40;=radar sites&#41;&#41; lists the radar&#40;s&#41; used in the file. If it is a single-radar product, then there is only one radar ID listed and the corresponding <em>nrc</em> parameter &#40;number of radar sites&#41; is 1. If it is a composite like in our case, there are more sites listed and <em>nrc</em> is greater or equal than 1 accordingly.
+</p>
+<pre class="formatter_pre">nrc       2
+rc        SI1 SI2
+</pre>
+<p>
+Slovenian radar network consisted of one radar until January 2014 and of two since then. If for any reason only one radar has been used in the particular rrdar file &#40;radar failure, network failure...&#41;, <em>nrc</em> is set to 1 and only tthe used radar ID is listed in <em>rc</em>.
+</p>
+<h4>2.2 Timestamp</h4>
+<p>
+The <em>time</em> parameter denotes the <em>starting time</em> of a radar product in UTC time zone.
+</p>
+<pre class="formatter_pre">time      2016 11 06 10 30
+</pre>
+<p>
+The default precision is in minutes which is satisfacotry for the vast majority of radar products.
+</p>
+<p>
+The starting time simply means that the starting time of the correspoding volume scan, applied for creation of the ZM product, is taken.
+</p>
+<h4>2.3 The raster matrix parameters</h4>
+<p>
+The <em>fdim</em> &#40;field dimension&#41; parameter with value 2
+</p>
+<pre class="formatter_pre">fdim      2
+</pre>
+<p>
+specifies that the raster matrix is a 2D matrix. The <em>ncell</em> &#40;number of cells&#41; parameter specifies the number of columns &#40;nx = horiz. direction, west-east&#41; and rows &#40;ny = vert. direction, south-north&#41;. We shall use examples from the SI0 radar domain most often used:
+</p>
+<pre class="formatter_pre">ncell     401 301
+</pre>
+<p>
+The <em>cell</em> &#40;cell size&#41; parameter specifies the size of a single raster pixel in kilometers:
+</p>
+<pre class="formatter_pre">cellsize  1.0 1.0
+</pre>
+<p>
+The raster matrix dimensions are <em>required to be  odd numbers</em>. The central pixel is therefore at
+</p>
+<pre class="formatter_pre">i=201 j=151 ,
+</pre>
+<p>
+where i and j go from
+</p>
+<pre class="formatter_pre">i=1..401 &#40;east-west&#41;
+j=1..301  &#40;south-north&#41;
+</pre>
+<h4>2.4 Projection</h4>
+<p>
+The parameters <em>proj</em> &#40;projection ID&#41;, <em>ellipse</em> &#40;Earth ellipsoid radii&#41;, <em>par</em> &#40;additional projection parameters&#41;, <em>origin</em> &#40;projection reference point&#41; and <em>shift</em> &#40;false easting/northing with reverse sign&#41; specify the geographical projection for the raster matrix.
+For the SI0 domain, the following vaules are applied:
+</p>
+<pre class="formatter_pre">proj      LCC
+ellipse   6371.0 6371.0
+par       46.120 46.120
+origin    14.815  46.120
+shift     -4.0 -6.0
+</pre>
+<p>
+LCC stands for the Lambert Conical Conform projection. 3 letter acronyms shoud be used for radar projection names. The other frequent radar projection is AED &#40;Azimuthal Equidistant&#41;.
+</p>
+<p>
+<em>ellipse</em> specifies both equatorial radii of the Earth ellipsoid. In this case for the SI0 domain, the Gauss sphere approximation is used.
+</p>
+<p>
+The LCC projection takes more parameters which are listed under <em>par</em>. In this case the additional parameters are the two paralells. In our case they are equal which means that this is the tangent LCC projection. The AED projection doesn&#39;t take any additional parameters.
+</p>
+<p>
+The <em>origin</em> denotes the reference point of the projection, usually written as
+</p>
+<pre class="formatter_pre">lon0, lat0
+</pre>
+<p>
+At the reference point, the projection coordinates are zero:
+</p>
+<pre class="formatter_pre">x = 0.0, y = 0.0
+</pre>
+<p>
+If we want to shift the reference point, we do it by false easting and false northing, which is specified in <em>shift</em> with reverse sign compared to usual meaning of false eastining/northing:
+</p>
+<pre class="formatter_pre">shift     -4.0 -6.0
+</pre>
+<p>
+In our case the shift means that the new reference point is -4.0 km eastwards and -6.0 km northwards from the projection reference points, therefore towards southwest in this case. In projection software like PROJ this meaning is exactly reversed, so +4.0 and +6.0 should be specified for false easting and northing, respectively.
+</p>
+<p>
+The corresponding PROJ4 set of parameters for this particular projection is as follows:
+</p>
+<pre class="formatter_pre">+units=km +proj= +lon_0=14d48&#39;55E&#34; +lat_0=46d07&#39;12N +R= +lat_1=46d07&#39;12N \
++x_0=+4000 +y_0=+6000
+</pre>
+<h5>2.4.1 Issues with geodetic datums</h5>
+<p>
+These projection parameters were designed before EUMETNET/OPERA phase 2 realized in 2005-2006 that geodetic datums should be considered as well. Datums affect both ellipsoid and latitudes and longitudes. We actively participated in this effort. Take a look at
+</p>
+<ul>
+<li>A. Zgonc &#40;2006&#41;. <u>Application of Geodetic Datums in Georeferencing</u>. WD 2005/18. EUMETNET OPERA II. </li>
+</ul>
+<p>
+These aforementioned parameters assume the Slovenian geodetic datum SI-D48 with simplified spherical Earth curvature. The reference point is actually the GEOSS &#40;Slovenian Geographical center&#41;.
+</p>
+<p>
+In nearly all cases the datums problems can be solved with the projection reference point in the correct datum, unless the false easting/northing is several 10 kilometers or more. Errors not solved with this are of magnitude of order smaller except at large distances from radars or projection reference points.
+</p>
+<p>
+Radar data contain systematic errors in locations which increase with distance from single radar. Typical weather radar has antenna beam of 1° width. Such beam is roughly 1 km wide at 50 km distance and 2 km wide at 100 km distance, so positional errors below 1 km can be neglected.
+</p>
+<p>
+For SRD-3 SI0 domain to be georeferenced in the global WGS84 datum, apply GEOSS coordinates in WGS84 datum instead of SI-D48 datum:
+</p>
+<p>
+The raster pixels are registered centrally &#40;the so called <em>pixel registration</em>&#41;, i.e. pixel coordinates refer to the center of a pixel. Coordinates of the center and corner pixels in the LCC projection are
+</p>
+<pre class="formatter_pre">-200.0 -150.0        # SW
++200.0 -150.0   # SE
++200.0 +150.0   # NE
+-200.0 +150.0   # NW
+   0.0    0.0   # center
+</pre>
+<p>
+Geographical coordinates on the Slovenian SI-D48 datum are
+</p>
+<pre class="formatter_pre">+12.234504   +44.687529 # SW
++17.294911   +44.689797 # SE
++17.417967   +47.386194 # NE
++12.106436   +47.383814 # NW
++14.763430   +46.066029 # center
+</pre>
+<p>
+and geographical coordinates on the global WGS84 datum are
+</p>
+<pre class="formatter_pre">12.230101    44.687306 # SW
+17.289933       44.689702 # SE
+17.412818       47.385828 # NE
+12.101924       47.383315 # NW
+14.758668       46.065727 # center
+</pre>
+<p>
+Radar data contain systematic errors in locations which increase with distance from single radar. Typical weather radar has antenna beam of 1° width. Such beam is roughly 1 km wide at 50 km distance and 2 km wide at 100 km distance. The above listed geographical coordinates are therefore with exaggerated precision. 4 decimal places are succifient for location precision of ±3 meters and 3 decimal places are succifient for location precision of ± 100 meters. In order to apply the correct geodetic datum, the most important parameter is the projection reference point: longitude and latitude should be of the appropriate geodetic datum. If not so, errors of several 100 meters may arise.
+</p>
+<h4>2.5 Quantity description</h4>
+<p>
+The following <em>nquant</em>, <em>encode</em>, <em>quant</em> and <em>unit</em> describe the quantity contained in the raster matrix.
+</p>
+<p>
+The <em>nquant</em> specifies whether the quantity is scalar &#40;1 dimension&#41; or vectorial &#40;up to 3 dimensions&#41;
+</p>
+<pre class="formatter_pre">nquant    1
+</pre>
+<p>
+The <em>encoding</em> specifies the way how the vales are encoded
+</p>
+<pre class="formatter_pre">encode    BYTE
+</pre>
+<p>
+The &#34;BYTE&#34; means thay vales are encoded, quantized into 7-bit ASCII level numbers.
+</p>
+<p>
+The <em>quant</em> represents the quantity &#40;or product&#41; name. If possible, 2-letter acronyms should be used:
+</p>
+<ol>
+<li>&#34;ZM&#34; stands for maximum reflectivy</li>
+<li>&#34;RR&#34; stands for rain rate</li>
+</ol>
+<p>
+The <em>unit</em> represents the quantity&#39;s unit. For the above quantities, the followiung units are prescribed:
+</p>
+<ol>
+<li>dBZ for &#34;ZM&#34;</li>
+<li>dBR/h for &#34;RR&#34;</li>
+</ol>
+<p>
+The <em>scale</em> woth value INC speficies whether the quantity is a number.
+</p>
+<h4>2.6 BYTE encoding: 8-bit quantization</h4>
+<p>
+If encoding is set to
+</p>
+<pre class="formatter_pre">encode    BYTE ,
+</pre>
+<p>
+values are quantized to 8-bit ASCII levels. Parameters for linear quantization are taken from the following lines:
+</p>
+<pre class="formatter_pre">nlevel    16
+offset    64
+start     12.0
+slope     3.0
+nodata    126
+</pre>
+<p>
+The offset with value more than 32 is usually used &#40;unless the number of levels is too big&#41; in order to have 8-bit values representable with ASCII editor/viewer. See teh example in ch. 2.7.
+</p>
+<p>
+The formula for quantization is
+</p>
+<pre class="formatter_pre">level&#40;value&#41; = &#40;value-start&#41;/slope + offset
+</pre>
+<p>
+and for dequantization
+</p>
+<pre class="formatter_pre">value&#40;level&#41; = start + slope*&#40;level-offset&#41;.
+</pre>
+<p>
+Levels start at
+</p>
+<pre class="formatter_pre">nmin = offset
+</pre>
+<p>
+and end at
+</p>
+<pre class="formatter_pre">nmax = offset+nlevels-1 .
+</pre>
+<p>
+Each level encompasses values between
+</p>
+<pre class="formatter_pre">value&#40;level&#41; +/- slope/2 .
+</pre>
+<p>
+The arithmetic mean is taken in further applications.
+</p>
+<p>
+If quantity doesn&#39;t have lower limit, the first level represents the interval between
+</p>
+<pre class="formatter_pre">value&#40;nmin&#41; = [-infinity, value&#40;offset&#41; + slope/2]
+</pre>
+<p>
+If the quantity doesn&#39;t have upper limit, the last level represents the interval between
+</p>
+<pre class="formatter_pre">value&#40;nmax&#41; = [value&#40;nmax&#41; - slope/2, +infinity]
+</pre>
+<p>
+Levels with value of <em>nodata</em> are considered as NODATA pixels. This means that
+</p>
+<ul>
+<li>pixels out of radar range</li>
+<li>pixels not measured for any other reason</li>
+</ul>
+<p>
+are labeled as NODATA pixels.
+</p>
+<p>
+Pixels of the first level nmin are considered as
+</p>
+<ul>
+<li>clear-sky values or </li>
+<li>undetected values </li>
+</ul>
+<h4>2.7 Example: ZM levels</h4>
+<p>
+Maximum reflectivities are quantized as follows:
+</p>
+<pre class="formatter_pre">quant=  zm
+unit=   dBZ
+start=  12.0
+slope=  3.0
+offset= 64
+nlevels=16
+pure   level ASCII         middle   lower    upper
+level                       dBZ      dBZ      dBZ
+00       64      @          undef     -inf    13.50   # clear-sky
+01       65      A          15.00    13.50    16.50
+02       66      B          18.00    16.50    19.50
+03       67      C          21.00    19.50    22.50
+04       68      D          24.00    22.50    25.50
+05       69      E          27.00    25.50    28.50
+06       70      F          30.00    28.50    31.50
+07       71      G          33.00    31.50    34.50
+08       72      H          36.00    34.50    37.50
+09       73      I          39.00    37.50    40.50
+10       74      J          42.00    40.50    43.50
+11       75      K          45.00    43.50    46.50
+12       76      L          48.00    46.50    49.50
+13       77      M          51.00    49.50    52.50
+14       78      N          54.00    52.50    55.50
+15       79      O          undef    55.50     +inf
+</pre>
+<p>
+Thus, if such  SRD3 file is opened with an ASCII viewer, raster matrix is alread visualized:
+</p>
+<pre class="formatter_pre">...
+quality
+COMMENT
+# composite: yes #
+# proj4str: ---
+# creator: comprad 1.5.4 2014/05/08 14:24:48 #
+# date:    2016-11-06 10:36:02 GMT #
+# input files: #
+#   /net/arsbase/rad/actual/num/si1/si1-20161106-1030-zm-si0.srd #
+#   /net/arsbase/rad/actual/num/si2/si2-20161106-1030-zm-si0.srd #
+#                                                                                #
+#                                                                                #
+#                                                                                #
+#                                                                              #
+#            #
+DATA
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~@@@@@@@@@@@@@@@@@...
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~@@@@@@@@@@@@@@@@@@...
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~@@@@@@@@@@@@@@@@@AA...
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~@@@@@@@@@@@@@@@A@AAA...
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ @@@@@@@@@@@@@AAABBBB...
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~@@@@@@@@@@@@@AAAAABCC...
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~@@@@@@@@@@@@@@@@AAAAB...
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~@@@@@@@@@@@@@@@@@@AAA...
+.
+.
+.
+</pre>
+<h4>2.8 Example: RR levels</h4>
+<p>
+RR stands for rain rate. It is measured in <code>dBR/h</code> instead of <code>mm/h</code>. It is typical rain unit in radar meteorology. dBR is defined as
+</p>
+<pre class="formatter_pre">dBR = 10 log &#40;R[1 mm]/1 mm&#41;
+quant=  rr
+unit=   dBR
+start=  -8.0
+slope=  2.0
+offset= 64
+nlevels=16
+level  +offset ASCII       middle   lower    upper
+                             dBR      dBR      dBR
+00       64      @          undef     -inf    -7.00   # clear-sky
+01       65      A          -6.00    -7.00    -5.00
+02       66      B          -4.00    -5.00    -3.00
+03       67      C          -2.00    -3.00    -1.00
+04       68      D           0.00    -1.00     1.00
+05       69      E           2.00     1.00     3.00
+06       70      F           4.00     3.00     5.00
+07       71      G           6.00     5.00     7.00
+08       72      H           8.00     7.00     9.00
+09       73      I          10.00     9.00    11.00
+10       74      J          12.00    11.00    13.00
+11       75      K          14.00    13.00    15.00
+12       76      L          16.00    15.00    17.00
+13       77      M          18.00    17.00    19.00
+14       78      N          20.00    19.00    21.00
+15       79      O          undef    21.00     +inf
+</pre>
+<p>
+The same values in mm are:
+</p>
+<pre class="formatter_pre">level  +offset ASCII       middle   lower    upper
+                             mm       mm       mm
+00       64      @          undef     -inf     0.20   # clear-sky
+01       65      A           0.25     0.20     0.32
+02       66      B           0.40     0.32     0.50
+03       67      C           0.63     0.50     0.79
+04       68      D           1.00     0.79     1.26
+05       69      E           1.58     1.26     2.00
+06       70      F           2.51     2.00     3.16
+07       71      G           3.98     3.16     5.01
+08       72      H           6.31     5.01     7.94
+09       73      I          10.00     7.94    12.59
+10       74      J          15.85    12.59    19.95
+11       75      K          25.12    19.95    31.62
+12       76      L          39.81    31.62    50.12
+13       77      M          63.10    50.12    79.43
+14       78      N         100.00    79.43   125.89
+15       79      O          undef   125.89     +inf
+</pre>
+</body>
+</html>
